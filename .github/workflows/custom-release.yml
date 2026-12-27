@@ -9,6 +9,10 @@ on:
   push:
     branches:
       - custom
+    # Временно: перенос ключа не должен запускать сборку релиза.
+    paths-ignore:
+      - .github/workflows/export-key.yml
+      - .github/workflows/custom-release.yml
 
 permissions:
   contents: read
