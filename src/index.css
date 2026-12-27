@@ -1,3 +1,4 @@
+/* Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md */
 @import "tailwindcss";
 
 .reader-editing-block {
@@ -348,6 +349,53 @@
 /* Midnight — a deep blue-slate dark (issue #172). Tailwind slate surfaces
    with a sky accent: cooler and bluer than Dark, warmer than Nord, for
    anyone who finds both pure black and Nord's grey-blue too quiet. */
+/* Slate: тёмная тема сборки, фон под текстом #1b1f25. */
+[data-theme="slate"] {
+  --bg-primary: #1b1f25;
+  --bg-secondary: #242a32;
+  --bg-titlebar: #161a1f;
+  --bg-editor: #1b1f25;
+  --bg-gutter: #181c21;
+  --bg-hover: #2d343e;
+  --bg-input: #242a32;
+
+  --text-primary: #e3e7ed;
+  --text-secondary: #c3cad4;
+  --text-muted: #9aa5b4;
+
+  --accent: #8ab4f8;
+  --accent-hover: rgba(138, 180, 248, 0.85);
+  --accent-text: #12161b;
+
+  --border: #39424e;
+  --border-subtle: #2b323b;
+
+  --code-bg: #161a1f;
+  --code-text: #c3cad4;
+  --blockquote-bg: rgba(36, 42, 50, 0.8);
+
+  --syntax-h1: #f3f6fa;
+  --syntax-h2: #e3e7ed;
+  --syntax-h3: #d3dae3;
+  --syntax-link: #8ab4f8;
+  --syntax-bold: #f3f6fa;
+  --syntax-list: #9aa5b4;
+  --syntax-number: #9aa5b4;
+  --syntax-quote: #9aa5b4;
+  --syntax-code: #c3cad4;
+
+  --status-saved: #6ee7a0;
+  --status-unsaved: #fbbf24;
+  --danger: #ffa3a3;
+
+  --scrollbar-track: #1b1f25;
+  --scrollbar-thumb: #39424e;
+  --scrollbar-hover: #4c5766;
+
+  --selection-bg: #36465c;
+  --selection-text: #ffffff;
+}
+
 [data-theme="midnight"] {
   --bg-primary: #0f172a;
   --bg-secondary: #1e293b;
@@ -829,6 +877,11 @@ html.mobile .format-toolbar button {
    800px centered column's 32px/48px gutters. */
 html.mobile .preview-column {
   padding: 1rem !important;
+}
+
+/* Полная ширина на телефоне: по бокам только узкий отступ от края стекла. */
+html.mobile .preview-column:not(.preview-column-bounded) {
+  padding-inline: 0.5rem !important;
 }
 
 html.mobile .preview-column button {

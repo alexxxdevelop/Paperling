@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import type { Dict } from "./en";
 
 const ko: Dict = {
@@ -634,6 +635,7 @@ const ko: Dict = {
         themeGraphite: "그래파이트",
         themeNord: "Nord",
         themeMidnight: "미드나잇",
+        themeSlate: "슬레이트",
         themeLight: "라이트",
         themePaper: "페이퍼",
         themeDracula: "Dracula",
@@ -691,6 +693,8 @@ const ko: Dict = {
         readingWidthReset: "초기화",
         readerEditing: "읽기 모드에서 텍스트 편집",
         readerEditingHint: "읽는 중에 텍스트를 두 번 클릭하면 그 자리에서 고칠 수 있습니다. 표, 이미지, 코드 블록, 콜아웃은 편집에서 고칩니다",
+        tapPaging: "탭하여 페이지 넘기기",
+        tapPagingHint: "화면 오른쪽 1/3을 탭하면 다음 페이지, 왼쪽 1/3을 탭하면 이전 페이지로 이동합니다",
         remoteImages: "원격 이미지 불러오기",
         remoteImagesHint: "HTTPS 이미지와 배지를 표시합니다. 이미지 서버가 IP 주소를 볼 수 있습니다",
         zenMode: "집중 모드",

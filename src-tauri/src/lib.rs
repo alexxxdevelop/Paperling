@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 mod ai;
 mod commands;
 mod pdf;
@@ -264,9 +265,8 @@ pub fn run() {
             // STORE-01.
             #[cfg(desktop)]
             {
-                if !store::is_store_install() {
-                    _app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
-                }
+                // Своя сборка: обновления автора затёрли бы изменения, поэтому
+                // tauri_plugin_updater здесь намеренно не подключён.
                 _app.handle().plugin(tauri_plugin_process::init())?;
             }
             // UI-automation bridge for the Tauri MCP server. Desktop debug

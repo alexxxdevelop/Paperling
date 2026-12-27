@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 /**
  * 繁體中文詞典（I18N-01）。
  *
@@ -653,6 +654,7 @@ const zhTW: Dict = {
         themeGraphite: "石墨",
         themeNord: "北歐",
         themeMidnight: "午夜",
+        themeSlate: "石板灰",
         themeLight: "淺色",
         themePaper: "紙張",
         themeDracula: "吸血鬼",
@@ -710,6 +712,8 @@ const zhTW: Dict = {
         readingWidthReset: "重設",
         readerEditing: "在閱讀模式中編輯文字",
         readerEditingHint: "閱讀時連按兩下文字即可就地修改。表格、圖片、程式碼區塊和標註需在「編輯」中修改",
+        tapPaging: "點按翻頁",
+        tapPagingHint: "點按螢幕右側三分之一翻到下一頁，左側三分之一翻到上一頁",
         remoteImages: "載入遠端圖片",
         remoteImagesHint: "顯示 HTTPS 圖片和徽章。圖片伺服器可能看到你的 IP 位址",
         zenMode: "禪模式",

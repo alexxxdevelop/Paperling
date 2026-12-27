@@ -1,4 +1,5 @@
-import { useRef, useEffect, useLayoutEffect, useCallback, useMemo, useState, useTransition, memo, createContext, useContext } from "react";
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
+import { useRef, useEffect, useLayoutEffect, useCallback, useMemo, useState, useTransition, memo, createContext, useContext, type MouseEvent as ReactMouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { defaultUrlTransform, type ExtraProps } from "react-markdown";
@@ -39,7 +40,8 @@ import { isUnsafeRelativePath } from "../utils/documentPaths";
 import { slugify } from "../utils/outline";
 import { isTocMarker, tocMarkdown } from "../utils/tableOfContents";
 import { emojiNamesCache, hasEmojiShortcode, loadEmojiNames, rehypeEmoji, type EmojiNames } from "../utils/emoji";
-import { getRemoteImages, getReaderEditing } from "../utils/persistence";
+import { getRemoteImages, getReaderEditing, getTapPaging } from "../utils/persistence";
+import { isTapTarget, pageStep, tapZone } from "../utils/tapPaging";
 import { useReaderEditor } from "../hooks/useReaderEditor";
 import { matchesBinding } from "../config/keybindings";
 import { orderedListMarkerCharacters } from "../utils/orderedListMarkers";
@@ -319,9 +321,10 @@ export function sourceLineOf(el: Element): number {
     return rel + offset;
 }
 
-// .preview-column's px-8, both sides: the margin a wide code block keeps from
-// the pane's edges. RLL-02.
+// Боковые отступы .preview-column, обе стороны: px-8 у ограниченной колонки,
+// px-3 на полной ширине. Широкий блок кода держит этот отступ от краёв. RLL-02.
 const PREVIEW_GUTTERS_PX = 64;
+const PREVIEW_GUTTERS_FULL_PX = 24;
 
 type PluginPair = { remark: unknown; rehype: unknown };
 let mathPluginsCache: PluginPair | null = null;
@@ -1661,6 +1664,41 @@ function MarkdownPreviewImpl({
         reader.begin(target, point);
     };
 
+    // Листание нажатием (только телефон): правая треть экрана листает вперёд,
+    // левая назад, центр остаётся для обычных нажатий и правки двойным касанием.
+    const [tapPaging, setTapPagingEnabled] = useState(getTapPaging);
+    useEffect(() => {
+        const refresh = () => setTapPagingEnabled(getTapPaging());
+        window.addEventListener("paperling:tap-paging-toggle", refresh);
+        return () => window.removeEventListener("paperling:tap-paging-toggle", refresh);
+    }, []);
+    const tapPagingActive = IS_MOBILE && tapPaging && !readerEditing;
+    // Нажатие, которое снимает выделение, и долгое нажатие страницу не листают.
+    const tapStartRef = useRef({ time: 0, hadSelection: false });
+    const zoneAt = (clientX: number) => {
+        const box = mainRef.current?.getBoundingClientRect();
+        return box ? tapZone(clientX - box.left, box.width) : "center";
+    };
+    const turnPage = (direction: 1 | -1) => {
+        const el = mainRef.current;
+        if (!el) return;
+        const lineHeight = parseFloat(getComputedStyle(el.querySelector(".markdown-body") ?? el).lineHeight);
+        const top = Math.max(0, el.scrollTop + direction * pageStep(el.clientHeight, lineHeight));
+        el.scrollTop = top;
+        if (el.scrollTop < top - 1 && !wholeNoteShownRef.current) {
+            // Длинный файл ещё не весь отрисован: дорисовать и дойти до места.
+            awaitedJumpRef.current = { line: Infinity, land: () => { el.scrollTop = top; } };
+            widenWindow(WHOLE_NOTE);
+        }
+    };
+    const onPagingClick = (event: ReactMouseEvent<HTMLElement>) => {
+        if (!tapPagingActive || event.defaultPrevented || !isTapTarget(event.target)) return;
+        const { time, hadSelection } = tapStartRef.current;
+        if (hadSelection || event.timeStamp - time > 500 || window.getSelection()?.isCollapsed === false) return;
+        const zone = zoneAt(event.clientX);
+        if (zone !== "center") turnPage(zone === "next" ? 1 : -1);
+    };
+
     // Listen for zoom requests from LocalImage clicks
     useEffect(() => {
         const handler = (e: Event) => {
@@ -2094,7 +2132,7 @@ function MarkdownPreviewImpl({
         const onResize = () => {
             refreshScrollMax();
             // Zero width: the pane is hidden (Code view), nothing to measure.
-            if (el.clientWidth > 0) el.style.setProperty("--preview-wide-max", `${el.clientWidth - PREVIEW_GUTTERS_PX}px`);
+            if (el.clientWidth > 0) el.style.setProperty("--preview-wide-max", `${el.clientWidth - (readableLineLength ? PREVIEW_GUTTERS_PX : PREVIEW_GUTTERS_FULL_PX)}px`);
         };
         onResize();
         const ro = new ResizeObserver(onResize);
@@ -2102,7 +2140,7 @@ function MarkdownPreviewImpl({
         const col = el.querySelector<HTMLElement>(".preview-column");
         if (col) ro.observe(col);
         return () => ro.disconnect();
-    }, [refreshScrollMax]);
+    }, [refreshScrollMax, readableLineLength]);
     useEffect(() => { refreshScrollMax(); }, [renderedBody, visibleBlocks, mathPlugins, readerRevision, refreshScrollMax]);
     // The awaited part of a long note just landed: finish the jump before it
     // paints. PERF-D1.
@@ -2289,6 +2327,14 @@ function MarkdownPreviewImpl({
                 // Focusable (not in the Tab order) so Space / PageDown /
                 // arrows scroll the reader after a tab switch. FOCUS-01.
                 tabIndex={-1}
+                onPointerDownCapture={(event) => {
+                    tapStartRef.current = { time: event.timeStamp, hadSelection: window.getSelection()?.isCollapsed === false };
+                }}
+                // Быстрые нажатия подряд листают, а не выделяют слово.
+                onMouseDown={(event) => {
+                    if (tapPagingActive && event.detail > 1 && isTapTarget(event.target) && zoneAt(event.clientX) !== "center") event.preventDefault();
+                }}
+                onClick={onPagingClick}
                 onKeyDown={(event) => {
                     if (reader.active && !(event.target as HTMLElement).closest("input,textarea,select") && matchesBinding(event.nativeEvent, "link")) {
                         event.preventDefault(); openReaderLink();
@@ -2332,7 +2378,7 @@ function MarkdownPreviewImpl({
                 {/* The horizontal last-resort clip lives here, at pane width, so a
                     wide code block can leave the reading column. RLL-02. */}
                 <div className="preview-clip">
-                <div className={`preview-column ${readableLineLength ? "preview-column-bounded" : "w-full"} px-8 pt-12 pb-28`}>
+                <div className={`preview-column ${readableLineLength ? "preview-column-bounded px-8" : "w-full px-3"} pt-12 pb-28`}>
                     {hasFrontmatter && (
                         <FrontmatterCard
                             key={docKey ?? "__no_doc__"}
@@ -2352,7 +2398,11 @@ function MarkdownPreviewImpl({
                         ref={markdownBodyRef}
                         dir={textDirection === "auto" ? undefined : textDirection}
                         onPointerDown={(event) => reader.begin(event.target as HTMLElement, { x: event.clientX, y: event.clientY })}
-                        onDoubleClick={(event) => startReaderEditing(event.target as HTMLElement, { x: event.clientX, y: event.clientY })}
+                        onDoubleClick={(event) => {
+                            // Края экрана заняты листанием, правка открывается из центра.
+                            if (tapPagingActive && zoneAt(event.clientX) !== "center") return;
+                            startReaderEditing(event.target as HTMLElement, { x: event.clientX, y: event.clientY });
+                        }}
                         onFocus={(event) => reader.begin(event.target as HTMLElement)}
                         onInput={() => reader.write()}
                         // Copy without the icon-font text of heading/code

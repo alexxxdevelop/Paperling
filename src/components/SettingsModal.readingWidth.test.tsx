@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { ThemeProvider } from "../context/ThemeContext";
@@ -33,6 +34,8 @@ describe("Settings → Editor → Reading width (#320)", () => {
             const fullBtn = screen.getByRole("radio", { name: /^Full$/i });
             const customBtn = screen.getByRole("radio", { name: /^Custom$/i });
 
+            expect(fullBtn).toHaveAttribute("aria-checked", "true");
+            fireEvent.click(defaultBtn);
             expect(defaultBtn).toHaveAttribute("aria-checked", "true");
             expect(screen.queryByRole("slider", { name: /Reading width/i })).toBeNull();
 

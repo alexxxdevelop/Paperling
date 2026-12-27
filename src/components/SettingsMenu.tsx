@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { getInstalledFontFamilies } from '../utils/fontDiscovery';
 import { useTheme, Theme, FontFamily, FontSize } from '../context/ThemeContext';
@@ -15,6 +16,7 @@ const themes: { id: Theme; nameKey: TKey; colors: [string, string] }[] = [
     { id: 'dark', nameKey: 'settings.themeDark', colors: ['#0a0a0a', '#141414'] },
     { id: 'nord', nameKey: 'settings.themeNord', colors: ['#2e3440', '#3b4252'] },
     { id: 'midnight', nameKey: 'settings.themeMidnight', colors: ['#0f172a', '#1e293b'] },
+    { id: 'slate', nameKey: 'settings.themeSlate', colors: ['#1b1f25', '#242a32'] },
     { id: 'dracula', nameKey: 'settings.themeDracula', colors: ['#282a36', '#44475a'] },
 ];
 

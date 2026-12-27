@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { describe, it, expect, beforeEach } from "vitest";
 import {
     getRecentFiles, addRecentFile, removeRecentFile, clearRecentFiles,
@@ -261,10 +262,13 @@ describe("locale preference (I18N-02)", () => {
 });
 
 describe("reading width (#320, RLL-01)", () => {
-    it("defaults to 'default' (800px) and migrates legacy readableLineLength=false to 'full'", () => {
-        expect(getReadingWidthMode()).toBe("default");
+    it("defaults to 'full' and keeps a legacy readableLineLength choice", () => {
+        expect(getReadingWidthMode()).toBe("full");
         expect(getReadingWidthPx()).toBe(READING_WIDTH_DEFAULT_PX);
-        expect(getReadableLineLength()).toBe(true);
+        expect(getReadableLineLength()).toBe(false);
+
+        localStorage.setItem("paperling:readableLineLength", JSON.stringify(true));
+        expect(getReadingWidthMode()).toBe("default");
 
         localStorage.setItem("paperling:readableLineLength", JSON.stringify(false));
         expect(getReadingWidthMode()).toBe("full");
@@ -275,6 +279,9 @@ describe("reading width (#320, RLL-01)", () => {
         setReadingWidthMode("custom");
         expect(getReadingWidthMode()).toBe("custom");
         expect(getReadableLineLength()).toBe(true);
+        // App сохраняет и старый флаг: Custom при этом не должен сбрасываться.
+        setReadableLineLength(true);
+        expect(getReadingWidthMode()).toBe("custom");
 
         setReadingWidthPx(1120);
         expect(getReadingWidthPx()).toBe(1120);

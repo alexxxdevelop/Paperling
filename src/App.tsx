@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo, lazy, Suspense } from "react";
 import { useI18n, useSystemLocaleSync, type TKey } from "./i18n";
 import { saveTextFile } from "./utils/fileIO";
@@ -198,12 +199,17 @@ function countLinesFast(text: string): number {
   return count;
 }
 
+// Своя сборка: обновления автора затёрли бы изменения, поэтому проверка
+// выключена (плагин в src-tauri/src/lib.rs тоже не подключён).
+const UPDATES_ENABLED: boolean = false;
+
 // Theme options for the command palette, in the same order as Settings.
 const THEME_CHOICES: { id: Theme; label: string }[] = [
   { id: "dark", label: "Dark" },
   { id: "graphite", label: "Graphite" },
   { id: "nord", label: "Nord" },
   { id: "midnight", label: "Midnight" },
+  { id: "slate", label: "Slate" },
   { id: "light", label: "Light" },
   { id: "paper", label: "Paper" },
   { id: "dracula", label: "Dracula" },
@@ -276,7 +282,7 @@ function AppContent() {
   const [pendingUpdate, setPendingUpdate] = useState<{ update: Update; portable: boolean } | null>(null);
   const dismissPendingUpdate = useCallback(() => setPendingUpdate(null), []);
   useEffect(() => {
-    if (IS_MOBILE) return;
+    if (IS_MOBILE || !UPDATES_ENABLED) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (cancelled) return;
@@ -2351,7 +2357,7 @@ function AppContent() {
         label: !followSystem && theme === t.id ? `Theme: ${t.label} (current)` : `Change theme to ${t.label}`,
         section: "Theme",
         icon: "palette",
-        keywords: "theme color appearance dark light paper dracula graphite nord midnight",
+        keywords: "theme color appearance dark light paper dracula graphite nord midnight slate",
         run: () => setTheme(t.id),
       });
     }

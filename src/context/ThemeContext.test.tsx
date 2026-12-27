@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ThemeProvider, useTheme } from "./ThemeContext";
@@ -132,8 +133,15 @@ describe("ThemeProvider system theme and zoom", () => {
         return () => { window.matchMedia = originalMatchMedia; };
     });
 
-    it("follows the OS on a first run and switches live when it changes (THEME-01)", async () => {
+    it("starts in Slate on a first run", () => {
+        render(<ThemeProvider><ThemeControls /></ThemeProvider>);
+        expect(screen.getByTestId("follow")).toHaveTextContent("false");
+        expect(screen.getByTestId("theme")).toHaveTextContent("slate");
+    });
+
+    it("follows the OS when asked to and switches live when it changes (THEME-01)", async () => {
         dark = true;
+        localStorage.setItem("paperling-theme", "system");
         render(<ThemeProvider><ThemeControls /></ThemeProvider>);
         expect(screen.getByTestId("follow")).toHaveTextContent("true");
         expect(screen.getByTestId("theme")).toHaveTextContent("graphite");

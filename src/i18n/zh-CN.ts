@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 /**
  * 简体中文词典（I18N-01）。
  *
@@ -653,6 +654,7 @@ const zhCN: Dict = {
         themeGraphite: "石墨",
         themeNord: "北欧色",
         themeMidnight: "午夜",
+        themeSlate: "石板灰",
         themeLight: "浅色",
         themePaper: "纸张",
         themeDracula: "吸血鬼色",
@@ -710,6 +712,8 @@ const zhCN: Dict = {
         readingWidthReset: "重置",
         readerEditing: "在阅读模式中编辑文字",
         readerEditingHint: "阅读时双击文字即可就地修改。表格、图片、代码块和标注需在“编辑”中修改",
+        tapPaging: "点按翻页",
+        tapPagingHint: "点按屏幕右侧三分之一翻到下一页，左侧三分之一翻到上一页",
         remoteImages: "加载远程图片",
         remoteImagesHint: "显示 HTTPS 图片和徽章。图片服务器可能看到你的 IP 地址",
         zenMode: "禅模式",

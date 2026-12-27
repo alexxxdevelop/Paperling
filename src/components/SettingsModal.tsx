@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { Children, useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import { useTheme, ACCENT_CHOICES, type Theme, type FontFamily, type FontSize } from "../context/ThemeContext";
 import { ShortcutSettings } from "./ShortcutSettings";
@@ -25,6 +26,7 @@ import {
     getReopenSession, setReopenSession,
     getRemoteImages, setRemoteImages,
     getReaderEditing, setReaderEditing,
+    getTapPaging, setTapPaging,
     getReadingWidthMode, setReadingWidthMode,
     getReadingWidthPx, setReadingWidthPx,
     applyReadingWidth,
@@ -92,8 +94,8 @@ const sections: Array<{ id: SettingsSection; labelKey: TKey; icon: string }> = [
 // The names printed on the rows are searchable too: "reading width", copied
 // straight off the screen, used to answer "No settings match". SET-07.
 const SECTION_LABELS: Record<SettingsSection, TKey[]> = {
-    appearance: ["settings.sectionAppearance", "settings.language", "settings.theme", "settings.themeSystem", "settings.themeLight", "settings.themePaper", "settings.themeGraphite", "settings.themeDark", "settings.themeNord", "settings.themeMidnight", "settings.themeDracula", "settings.accentColor", "settings.font", "settings.fontSize"],
-    editor: ["settings.sectionEditor", "settings.toolbar", "settings.livePreview", "settings.spellCheck", "settings.autoCloseBrackets", "settings.wordWrap", "settings.folding", "settings.typewriter", "settings.vim", "settings.autosave", "settings.openInReader", "settings.keepHistory", "settings.clearHistory", "settings.reopenSession", "settings.readingWidth", "settings.readableLength", "settings.readerEditing", "settings.remoteImages", "settings.textDirection", "settings.directionChord", "settings.zenMode", "settings.customCss"],
+    appearance: ["settings.sectionAppearance", "settings.language", "settings.theme", "settings.themeSystem", "settings.themeLight", "settings.themePaper", "settings.themeGraphite", "settings.themeDark", "settings.themeNord", "settings.themeMidnight", "settings.themeSlate", "settings.themeDracula", "settings.accentColor", "settings.font", "settings.fontSize"],
+    editor: ["settings.sectionEditor", "settings.toolbar", "settings.livePreview", "settings.spellCheck", "settings.autoCloseBrackets", "settings.wordWrap", "settings.folding", "settings.typewriter", "settings.vim", "settings.autosave", "settings.openInReader", "settings.keepHistory", "settings.clearHistory", "settings.reopenSession", "settings.readingWidth", "settings.readableLength", "settings.readerEditing", ...(IS_MOBILE ? (["settings.tapPaging"] as TKey[]) : []), "settings.remoteImages", "settings.textDirection", "settings.directionChord", "settings.zenMode", "settings.customCss"],
     shortcuts: ["settings.sectionShortcuts"],
     ai: ["settings.sectionAi", "settings.aiProvider", "settings.aiEndpoint", "settings.aiModel", "settings.aiApiKey", "settings.aiHistoryDepth"],
     about: ["settings.sectionAbout"],
@@ -111,6 +113,7 @@ const themes: Array<{ id: Theme; nameKey: TKey; colors: [string, string]; textCo
     { id: "dark", nameKey: "settings.themeDark", colors: ["#0a0a0a", "#141414"], textColor: "#ffffff" },
     { id: "nord", nameKey: "settings.themeNord", colors: ["#2e3440", "#3b4252"], textColor: "#eceff4" },
     { id: "midnight", nameKey: "settings.themeMidnight", colors: ["#0f172a", "#1e293b"], textColor: "#e2e8f0" },
+    { id: "slate", nameKey: "settings.themeSlate", colors: ["#1b1f25", "#242a32"], textColor: "#e3e7ed" },
     { id: "dracula", nameKey: "settings.themeDracula", colors: ["#282a36", "#44475a"], textColor: "#f8f8f2",},
 ];
 
@@ -455,6 +458,7 @@ export function SettingsModal({ isOpen, onClose, initialSection = "appearance" }
     const [reopenSession, setReopenSessionLocal] = useState(getReopenSession);
     const [remoteImages, setRemoteImagesLocal] = useState(getRemoteImages);
     const [readerEditing, setReaderEditingLocal] = useState(getReaderEditing);
+    const [tapPaging, setTapPagingLocal] = useState(getTapPaging);
     const [readingWidthMode, setReadingWidthModeLocal] = useState<ReadingWidthMode>(getReadingWidthMode);
     const [readingWidthPx, setReadingWidthPxLocal] = useState<number>(getReadingWidthPx);
     const customCssTimerRef = useRef<number | null>(null);
@@ -747,7 +751,7 @@ export function SettingsModal({ isOpen, onClose, initialSection = "appearance" }
                                         </div>
                                     </section>
                                 )}
-                                {matches("theme color colour system auto dark light paper dracula graphite nord midnight", t("settings.theme"), t("settings.themeSystem"), ...themes.map((th) => t(th.nameKey))) && (
+                                {matches("theme color colour system auto dark light paper dracula graphite nord midnight slate", t("settings.theme"), t("settings.themeSystem"), ...themes.map((th) => t(th.nameKey))) && (
                                     <section>
                                         <h3 className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">{t("settings.theme")}</h3>
                                         <div className="grid grid-cols-4 gap-2">
@@ -1009,6 +1013,10 @@ export function SettingsModal({ isOpen, onClose, initialSection = "appearance" }
                                     {matches("edit reader wysiwyg rich text", t("settings.readerEditing")) && (
                                         <ToggleRow label={t("settings.readerEditing")} description={t("settings.readerEditingHint")} checked={readerEditing}
                                             onChange={(v) => { setReaderEditingLocal(v); setReaderEditing(v); fire("paperling:reader-editing-toggle", v); }} />
+                                    )}
+                                    {IS_MOBILE && matches("tap page turn next previous", t("settings.tapPaging")) && (
+                                        <ToggleRow label={t("settings.tapPaging")} description={t("settings.tapPagingHint")} checked={tapPaging}
+                                            onChange={(v) => { setTapPagingLocal(v); setTapPaging(v); fire("paperling:tap-paging-toggle", v); }} />
                                     )}
                                     {matches("load remote images privacy badges", t("settings.remoteImages")) && (
                                         <ToggleRow label={t("settings.remoteImages")} description={t("settings.remoteImagesHint")} checked={remoteImages}

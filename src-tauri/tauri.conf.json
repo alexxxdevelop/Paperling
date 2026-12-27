@@ -23,7 +23,7 @@
         "center": true,
         "useHttpsScheme": true,
         "visible": false,
-        "backgroundColor": "#0a0a0a"
+        "backgroundColor": "#1b1f25"
       }
     ],
     "security": {
@@ -46,7 +46,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "copyright": "Copyright 2025 Saqlain Abbas",
     "license": "Apache-2.0",
     "homepage": "https://razee4315.github.io/Paperling/",

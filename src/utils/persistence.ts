@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 /**
  * localStorage-backed persistence for app state across sessions.
  * Tauri's webview has localStorage available; values survive app restarts.
@@ -274,6 +275,9 @@ export const setRemoteImages = (v: boolean): void => safeSet("paperling:remoteIm
 // default: with it off the gesture did nothing at all, and the only way in was
 // a permanent "Edit Reader" strip across the top of every note.
 export const getReaderEditing = (): boolean => safeGet<boolean>("paperling:readerEditing", true);
+// Листание страниц нажатием на края экрана (телефон).
+export const getTapPaging = (): boolean => safeGet<boolean>("paperling:tapPaging", true);
+export const setTapPaging = (v: boolean): void => safeSet("paperling:tapPaging", v);
 export const setReaderEditing = (v: boolean): void => safeSet("paperling:readerEditing", v);
 
 export const getWorkspaceDirectory = (): string | null => {
@@ -304,8 +308,8 @@ export function clampReadingWidthPx(value: number): number {
 export const getReadingWidthMode = (): ReadingWidthMode => {
     const stored = safeGet<unknown>(KEY_READING_WIDTH_MODE, null);
     if (stored === "default" || stored === "full" || stored === "custom") return stored;
-    // Legacy migration: existing users who turned off Readable line length stay on Full width.
-    return safeGet<boolean>(KEY_READABLE_LINE_LENGTH, true) ? "default" : "full";
+    // В этой сборке без сохранённого выбора текст идёт на всю ширину.
+    return safeGet<boolean>(KEY_READABLE_LINE_LENGTH, false) ? "default" : "full";
 };
 export const setReadingWidthMode = (mode: ReadingWidthMode): void => {
     safeSet(KEY_READING_WIDTH_MODE, mode);
@@ -338,7 +342,11 @@ export function applyReadingWidth(mode: ReadingWidthMode, customPx: number): voi
 }
 
 export const getReadableLineLength = (): boolean => getReadingWidthMode() !== "full";
-export const setReadableLineLength = (v: boolean): void => setReadingWidthMode(v ? "default" : "full");
+// Пишем только при реальной смене: иначе переход Full -> Custom, который App
+// сохраняет и через этот флаг, тут же превращал "custom" в "default".
+export const setReadableLineLength = (v: boolean): void => {
+    if (getReadableLineLength() !== v) setReadingWidthMode(v ? "default" : "full");
+};
 
 // Text direction (issue #216, BIDI-01): "auto" gives each line/block the
 // direction of its first strong character; "rtl"/"ltr" force one direction

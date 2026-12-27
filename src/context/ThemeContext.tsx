@@ -1,9 +1,10 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { ensureFontLoaded } from '../fonts';
 import { getFontStack, sanitizeCustomFontFamily } from '../utils/fontFamily';
 import { parseZoom, stepZoom, ZOOM_DEFAULT } from '../utils/zoom';
 
-export type Theme = 'dark' | 'light' | 'paper' | 'dracula' | 'graphite' | 'nord' | 'midnight';
+export type Theme = 'dark' | 'light' | 'paper' | 'dracula' | 'graphite' | 'nord' | 'midnight' | 'slate';
 
 /** Preset accent colours (issue #172). 'default' leaves the theme's own
  *  accent untouched. Applied as CSS-variable overrides on <html>, so every
@@ -67,6 +68,9 @@ const DARK_QUERY = '(prefers-color-scheme: dark)';
  *  dark sibling by night. (Must mirror the pre-paint script in index.html.) */
 export const systemTheme = (dark: boolean): Theme => (dark ? 'graphite' : 'paper');
 
+// Тема первого запуска этой сборки (повторена в index.html).
+const FIRST_RUN_THEME: Theme = 'slate';
+
 // jsdom and very old webviews have no matchMedia; treat them as light.
 const systemPrefersDark = (): boolean =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches;
@@ -76,7 +80,7 @@ const CUSTOM_FONT_STORAGE_KEY = 'paperling-custom-font';
 const FONT_SIZE_STORAGE_KEY = 'paperling-font-size';
 
 // Valid values for validation against corrupted localStorage
-const VALID_THEMES: Theme[] = ['dark', 'light', 'paper', 'dracula', 'graphite', 'nord', 'midnight'];
+const VALID_THEMES: Theme[] = ['dark', 'light', 'paper', 'dracula', 'graphite', 'nord', 'midnight', 'slate'];
 const VALID_FONTS: FontFamily[] = ['inter', 'merriweather', 'lora', 'source-serif', 'fira-sans', 'custom'];
 const VALID_FONT_SIZES: FontSize[] = ['small', 'medium', 'large', 'xlarge'];
 
@@ -95,7 +99,7 @@ function getValidated<T extends string>(key: string, validValues: T[], fallback:
  *  mirror the inline pre-paint script in index.html.) */
 function getInitialFollowSystem(): boolean {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    return stored === null || stored === SYSTEM_THEME;
+    return stored === SYSTEM_THEME;
 }
 
 function getInitialTheme(): Theme {
@@ -103,6 +107,7 @@ function getInitialTheme(): Theme {
     if (stored && VALID_THEMES.includes(stored as Theme)) {
         return stored as Theme;
     }
+    if (stored === null) return FIRST_RUN_THEME;
     return systemTheme(systemPrefersDark());
 }
 

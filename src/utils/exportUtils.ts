@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { Theme, FontFamily, FontSize } from '../context/ThemeContext';
 import { save } from '@tauri-apps/plugin-dialog';
 import { invoke } from '@tauri-apps/api/core';
@@ -114,6 +115,23 @@ const themeColors: Record<Theme, Record<string, string>> = {
         syntaxLink: '#88c0d0',
         syntaxBold: '#eceff4',
         markBg: 'rgba(235, 203, 139, 0.35)',
+    },
+    slate: {
+        bgPrimary: '#1b1f25',
+        bgSecondary: '#242a32',
+        textPrimary: '#e3e7ed',
+        textSecondary: '#c3cad4',
+        border: '#39424e',
+        codeBg: '#161a1f',
+        codeText: '#c3cad4',
+        blockquoteBg: 'rgba(36, 42, 50, 0.8)',
+        accent: '#8ab4f8',
+        syntaxH1: '#f3f6fa',
+        syntaxH2: '#e3e7ed',
+        syntaxH3: '#d3dae3',
+        syntaxLink: '#8ab4f8',
+        syntaxBold: '#f3f6fa',
+        markBg: 'rgba(251, 191, 36, 0.35)',
     },
     midnight: {
         bgPrimary: '#0f172a',

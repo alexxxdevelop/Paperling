@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import type { PaletteCommand } from "../components/CommandPalette";
 import type { TKey } from "../i18n";
 
@@ -83,6 +84,7 @@ const THEME_KEYS: Record<string, TKey> = {
     dark: "settings.themeDark",
     nord: "settings.themeNord",
     midnight: "settings.themeMidnight",
+    slate: "settings.themeSlate",
     dracula: "settings.themeDracula",
 };
 

@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 /**
  * English dictionary — the source of truth for both the KEYS and the words
  * (I18N-01).
@@ -689,6 +690,7 @@ const en = {
         themeGraphite: "Graphite",
         themeNord: "Nord",
         themeMidnight: "Midnight",
+        themeSlate: "Slate",
         themeLight: "Light",
         themePaper: "Paper",
         themeDracula: "Dracula",
@@ -746,6 +748,8 @@ const en = {
         readingWidthReset: "Reset",
         readerEditing: "Edit text in Reader",
         readerEditingHint: "Double-click text while reading to change it right there. Tables, images, code blocks and callouts are changed in Edit",
+        tapPaging: "Turn pages by tapping",
+        tapPagingHint: "Tap the right third of the screen for the next page, the left third for the previous one",
         remoteImages: "Load remote images",
         remoteImagesHint: "Show HTTPS images and badges. Image hosts can see your IP address",
         zenMode: "Zen mode",

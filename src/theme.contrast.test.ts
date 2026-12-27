@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -47,6 +48,7 @@ const THEMES = [
     ['[data-theme="graphite"]', "graphite"],
     ['[data-theme="nord"]', "nord"],
     ['[data-theme="midnight"]', "midnight"],
+    ['[data-theme="slate"]', "slate"],
 ] as const;
 
 describe("theme selection contrast", () => {

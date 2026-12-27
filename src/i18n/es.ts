@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import type { Dict } from "./en";
 
 const es: Dict = {
@@ -647,6 +648,7 @@ const es: Dict = {
         themeGraphite: "Grafito",
         themeNord: "Nord",
         themeMidnight: "Medianoche",
+        themeSlate: "Pizarra",
         themeLight: "Claro",
         themePaper: "Papel",
         themeDracula: "Dracula",
@@ -704,6 +706,8 @@ const es: Dict = {
         readingWidthReset: "Restablecer",
         readerEditing: "Editar texto en modo Lectura",
         readerEditingHint: "Haz doble clic en el texto mientras lees para cambiarlo allí mismo. Las tablas, imágenes, bloques de código y avisos se cambian en Editar",
+        tapPaging: "Pasar página al tocar",
+        tapPagingHint: "Toca el tercio derecho de la pantalla para avanzar y el izquierdo para retroceder",
         remoteImages: "Cargar imágenes remotas",
         remoteImagesHint: "Mostrar imágenes e insignias HTTPS. Los servidores de imágenes pueden ver tu IP",
         zenMode: "Modo Zen",
