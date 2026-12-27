@@ -1014,6 +1014,7 @@ const en = {
         toolbar: "Text editing",
         stopEditing: "Stop editing",
         clickToEdit: "Click text to edit.",
+        readingProgress: "Reading progress",
         undo: "Undo",
         redo: "Redo",
         addParagraph: "Add paragraph",

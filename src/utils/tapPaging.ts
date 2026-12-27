@@ -1,4 +1,4 @@
-/** Листание страниц нажатием в режиме чтения (телефон). */
+/** Листание страниц нажатием и счёт страниц в режиме чтения (телефон). */
 
 export type TapZone = "prev" | "center" | "next";
 
@@ -9,10 +9,57 @@ export function tapZone(x: number, width: number): TapZone {
     return x > (width * 2) / 3 ? "next" : "center";
 }
 
-/** Шаг листания: высота экрана минус две строки, чтобы не терять место. */
+/** Шаг листания: высота экрана минус одна строка, чтобы не терять место. */
 export function pageStep(height: number, lineHeight: number): number {
     const line = Number.isFinite(lineHeight) && lineHeight > 0 ? lineHeight : 28;
-    return Math.max(height / 2, height - line * 2);
+    return Math.max(height / 2, height - line);
+}
+
+export interface PageMetrics {
+    /** Шаг листания в пикселях. */
+    step: number;
+    /** Самая нижняя прокрутка. Infinity, пока длинный файл отрисован не весь. */
+    max: number;
+    /** Пустой отступ под текстом: ради него отдельная страница не нужна. */
+    tail: number;
+}
+
+// Прокрутка округляется до пикселя экрана, поэтому граница страницы неточная.
+const SNAP_PX = 2;
+
+/** Сколько всего страниц. Infinity, пока это неизвестно. */
+export function pageCount({ step, max, tail }: PageMetrics): number {
+    return step > 0 ? Math.max(0, Math.ceil((max - tail - SNAP_PX) / step)) + 1 : 1;
+}
+
+/** Номер страницы (с единицы) при прокрутке `top`. */
+export function pageAt(top: number, metrics: PageMetrics): number {
+    const total = pageCount(metrics);
+    if (total === 1 || top >= metrics.max - metrics.tail - SNAP_PX) return total;
+    return Math.min(total, Math.floor((top + SNAP_PX) / metrics.step) + 1);
+}
+
+/** Куда прокрутить при листании: не дальше чем на шаг, чтобы не пропустить текст. */
+export function pageTarget(top: number, direction: 1 | -1, metrics: PageMetrics): number {
+    const { step } = metrics;
+    const total = pageCount(metrics);
+    // Последняя страница обычно неполная: назад возвращаемся на границу
+    // предыдущей, чтобы увидеть её такой же, как при чтении вперёд.
+    if (direction < 0 && pageAt(top, metrics) === total) return Math.max(0, (total - 2) * step);
+    // У границы страницы считаем от неё самой, иначе округление накапливается.
+    const edge = Math.round(top / step) * step;
+    return Math.max(0, (Math.abs(top - edge) <= SNAP_PX ? edge : top) + direction * step);
+}
+
+/** Размеры страниц по настоящей разметке. `complete`: отрисован весь файл. */
+export function measurePages(el: HTMLElement, complete: boolean): PageMetrics {
+    const column = el.querySelector(".preview-column");
+    const lineHeight = parseFloat(getComputedStyle(el.querySelector(".markdown-body") ?? el).lineHeight);
+    return {
+        step: pageStep(el.clientHeight, lineHeight),
+        max: complete ? Math.max(0, el.scrollHeight - el.clientHeight) : Infinity,
+        tail: column ? parseFloat(getComputedStyle(column).paddingBottom) || 0 : 0,
+    };
 }
 
 // Всё, что само отвечает на нажатие: ссылки, кнопки, картинки, диаграммы и т.п.

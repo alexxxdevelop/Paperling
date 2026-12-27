@@ -956,6 +956,7 @@ const ko: Dict = {
         toolbar: "텍스트 편집",
         stopEditing: "편집 끝내기",
         clickToEdit: "편집할 텍스트를 클릭하세요.",
+        readingProgress: "읽기 진행률",
         undo: "실행 취소",
         redo: "다시 실행",
         addParagraph: "문단 추가",

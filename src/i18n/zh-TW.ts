@@ -976,6 +976,7 @@ const zhTW: Dict = {
         toolbar: "文字編輯",
         stopEditing: "停止編輯",
         clickToEdit: "點一下文字即可編輯。",
+        readingProgress: "閱讀進度",
         undo: "復原",
         redo: "重做",
         addParagraph: "新增段落",

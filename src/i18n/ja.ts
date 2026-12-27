@@ -956,6 +956,7 @@ const ja: Dict = {
         toolbar: "テキスト編集",
         stopEditing: "編集を終了",
         clickToEdit: "編集したいテキストをクリックしてください。",
+        readingProgress: "読書の進捗",
         undo: "元に戻す",
         redo: "やり直す",
         addParagraph: "段落を追加",

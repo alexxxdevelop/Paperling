@@ -969,6 +969,7 @@ const fr: Dict = {
         toolbar: "Édition du texte",
         stopEditing: "Arrêter l’édition",
         clickToEdit: "Cliquez sur un texte pour le modifier.",
+        readingProgress: "Progression de lecture",
         undo: "Annuler",
         redo: "Rétablir",
         addParagraph: "Ajouter un paragraphe",

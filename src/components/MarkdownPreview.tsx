@@ -41,7 +41,8 @@ import { slugify } from "../utils/outline";
 import { isTocMarker, tocMarkdown } from "../utils/tableOfContents";
 import { emojiNamesCache, hasEmojiShortcode, loadEmojiNames, rehypeEmoji, type EmojiNames } from "../utils/emoji";
 import { getRemoteImages, getReaderEditing, getTapPaging } from "../utils/persistence";
-import { isTapTarget, pageStep, tapZone } from "../utils/tapPaging";
+import { isTapTarget, measurePages, pageTarget, tapZone } from "../utils/tapPaging";
+import { PageProgress } from "./PageProgress";
 import { useReaderEditor } from "../hooks/useReaderEditor";
 import { matchesBinding } from "../config/keybindings";
 import { orderedListMarkerCharacters } from "../utils/orderedListMarkers";
@@ -1682,8 +1683,7 @@ function MarkdownPreviewImpl({
     const turnPage = (direction: 1 | -1) => {
         const el = mainRef.current;
         if (!el) return;
-        const lineHeight = parseFloat(getComputedStyle(el.querySelector(".markdown-body") ?? el).lineHeight);
-        const top = Math.max(0, el.scrollTop + direction * pageStep(el.clientHeight, lineHeight));
+        const top = pageTarget(el.scrollTop, direction, measurePages(el, wholeNoteShownRef.current));
         el.scrollTop = top;
         if (el.scrollTop < top - 1 && !wholeNoteShownRef.current) {
             // Длинный файл ещё не весь отрисован: дорисовать и дойти до места.
@@ -2442,6 +2442,8 @@ function MarkdownPreviewImpl({
                 </div>
                 </div>
             </main>
+
+            {IS_MOBILE && !readerEditing && <PageProgress scrollerRef={mainRef} complete={wholeNoteShown} />}
 
             {zoomImage && (
                 <div

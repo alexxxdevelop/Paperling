@@ -969,6 +969,7 @@ const de: Dict = {
         toolbar: "Textbearbeitung",
         stopEditing: "Bearbeiten beenden",
         clickToEdit: "Zum Bearbeiten auf Text klicken.",
+        readingProgress: "Lesefortschritt",
         undo: "Rückgängig",
         redo: "Wiederholen",
         addParagraph: "Absatz hinzufügen",

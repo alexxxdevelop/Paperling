@@ -976,6 +976,7 @@ const zhCN: Dict = {
         toolbar: "文字编辑",
         stopEditing: "停止编辑",
         clickToEdit: "点击文字即可编辑。",
+        readingProgress: "阅读进度",
         undo: "撤销",
         redo: "重做",
         addParagraph: "添加段落",

@@ -969,6 +969,7 @@ const ptBR: Dict = {
         toolbar: "Edição de texto",
         stopEditing: "Parar de editar",
         clickToEdit: "Clique em um texto para editar.",
+        readingProgress: "Progresso da leitura",
         undo: "Desfazer",
         redo: "Refazer",
         addParagraph: "Adicionar parágrafo",
