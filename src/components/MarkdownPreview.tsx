@@ -41,7 +41,7 @@ import { slugify } from "../utils/outline";
 import { isTocMarker, tocMarkdown } from "../utils/tableOfContents";
 import { emojiNamesCache, hasEmojiShortcode, loadEmojiNames, rehypeEmoji, type EmojiNames } from "../utils/emoji";
 import { getRemoteImages, getReaderEditing, getTapPaging } from "../utils/persistence";
-import { isTapTarget, measurePages, pageTarget, tapZone } from "../utils/tapPaging";
+import { isTapTarget, measurePages, pageKey, pageTarget, tapZone } from "../utils/tapPaging";
 import { PageProgress } from "./PageProgress";
 import { useReaderEditor } from "../hooks/useReaderEditor";
 import { matchesBinding } from "../config/keybindings";
@@ -2341,6 +2341,9 @@ function MarkdownPreviewImpl({
                     } else if (readerEditing && !reader.active && event.key === "Escape") {
                         // First Escape leaves the block (the hook), the next one the session.
                         event.preventDefault(); stopReaderEditing();
+                    } else if (!readerEditing && !event.defaultPrevented && pageKey(event) && isTapTarget(event.target)) {
+                        // Та же страница, что в счётчике: своя прокрутка браузера короче.
+                        event.preventDefault(); turnPage(pageKey(event) as 1 | -1);
                     } else reader.keyDown(event);
                 }}
                 className="flex-1 overflow-y-auto bg-[var(--bg-primary)] transition-colors outline-none"
@@ -2443,7 +2446,7 @@ function MarkdownPreviewImpl({
                 </div>
             </main>
 
-            {IS_MOBILE && !readerEditing && <PageProgress scrollerRef={mainRef} complete={wholeNoteShown} />}
+            {!readerEditing && <PageProgress scrollerRef={mainRef} complete={wholeNoteShown} />}
 
             {zoomImage && (
                 <div

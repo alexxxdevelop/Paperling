@@ -10,7 +10,7 @@
 ## Изменения
 
 - **Листание нажатием (Android):** правая треть экрана листает вперёд, левая назад. Соседние страницы перекрываются на одну строку. Отключается в Settings → Editor.
-- **Прогресс чтения (Android):** под текстом тонкая полоса, номер страницы и сколько всего страниц.
+- **Прогресс чтения (Android и Windows):** под текстом тонкая полоса, номер страницы и сколько всего страниц. В Windows клавиши PageDown, PageUp и пробел листают ровно на страницу.
 - **Текст на всю ширину** по умолчанию, поля уменьшены. Прежний вид: Settings → Editor → Reading width → Default.
 - **Тёмная тема Slate** с фоном `#1b1f25`, включена при первой установке. Если Paperling уже стоял, тему нужно выбрать в настройках.
 - **Исправлено:** при переходе с Full на Custom ширина сбрасывалась на Default.
@@ -20,7 +20,7 @@
 
 - `index.html`, `NOTICE`
 - `src/App.tsx`, `src/index.css`, `src/context/ThemeContext.tsx`
-- `src/components/`: `MarkdownPreview.tsx`, `SettingsMenu.tsx`, `SettingsModal.tsx`, новый `PageProgress.tsx`
+- `src/components/`: `MarkdownPreview.tsx`, `ModeToggle.tsx`, `SettingsMenu.tsx`, `SettingsModal.tsx`, новый `PageProgress.tsx`
 - `src/utils/`: `exportUtils.ts`, `paletteLabels.ts`, `persistence.ts`, новый `tapPaging.ts`
 - `src/i18n/`: все файлы языков
 - `src-tauri/`: `src/lib.rs`, `tauri.conf.json`, `tauri.android.conf.json`

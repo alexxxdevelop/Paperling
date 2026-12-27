@@ -1,3 +1,4 @@
+// Modified on 2026-12-27 from Paperling 1.5.0, see MODIFICATIONS.md
 import { memo } from "react";
 import { formatShortcut, type BindingId } from "../config/keybindings";
 import { useI18n, type TKey } from "../i18n";
@@ -30,8 +31,8 @@ export const ModeToggle = memo(function ModeToggle({ mode, onSetMode, aiPanelOpe
     const { t } = useI18n();
     return (
         <div
-            // bottom-10: the 28px status bar plus a 12px gap.
-            className="fixed bottom-10 z-50"
+            // The 28px status bar, the 22px reading progress strip and a 12px gap.
+            className="fixed bottom-[62px] z-50"
             style={{ right: rightPanelWidth ? `calc(${rightPanelWidth} + 1.5rem)` : aiPanelOpen ? `calc(min(${aiPanelWidth}px, 90vw) + 1.5rem)` : "1.5rem", transition: "right 0.15s ease" }}
             role="group"
             aria-label={t("modeToggle.group")}

@@ -1,4 +1,4 @@
-/** Листание страниц нажатием и счёт страниц в режиме чтения (телефон). */
+/** Счёт страниц в режиме чтения и листание: нажатием на телефоне, клавишами в Windows. */
 
 export type TapZone = "prev" | "center" | "next";
 
@@ -44,8 +44,9 @@ export function pageTarget(top: number, direction: 1 | -1, metrics: PageMetrics)
     const { step } = metrics;
     const total = pageCount(metrics);
     // Последняя страница обычно неполная: назад возвращаемся на границу
-    // предыдущей, чтобы увидеть её такой же, как при чтении вперёд.
-    if (direction < 0 && pageAt(top, metrics) === total) return Math.max(0, (total - 2) * step);
+    // предыдущей, чтобы увидеть её такой же, как при чтении вперёд. Из пустого
+    // отступа внизу до неё может быть больше шага, тогда только на шаг.
+    if (direction < 0 && pageAt(top, metrics) === total) return Math.max(0, (total - 2) * step, top - step);
     // У границы страницы считаем от неё самой, иначе округление накапливается.
     const edge = Math.round(top / step) * step;
     return Math.max(0, (Math.abs(top - edge) <= SNAP_PX ? edge : top) + direction * step);
@@ -60,6 +61,14 @@ export function measurePages(el: HTMLElement, complete: boolean): PageMetrics {
         max: complete ? Math.max(0, el.scrollHeight - el.clientHeight) : Infinity,
         tail: column ? parseFloat(getComputedStyle(column).paddingBottom) || 0 : 0,
     };
+}
+
+/** Направление листания для клавиши (PageDown, PageUp, пробел) или 0. */
+export function pageKey(event: { key: string; shiftKey: boolean; ctrlKey: boolean; altKey: boolean; metaKey: boolean }): 1 | -1 | 0 {
+    if (event.ctrlKey || event.altKey || event.metaKey) return 0;
+    if (event.key === " ") return event.shiftKey ? -1 : 1;
+    if (event.shiftKey) return 0;
+    return event.key === "PageDown" ? 1 : event.key === "PageUp" ? -1 : 0;
 }
 
 // Всё, что само отвечает на нажатие: ссылки, кнопки, картинки, диаграммы и т.п.

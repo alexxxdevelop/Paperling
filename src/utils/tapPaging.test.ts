@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isTapTarget, pageAt, pageCount, pageStep, pageTarget, tapZone } from "./tapPaging";
+import { isTapTarget, pageAt, pageCount, pageKey, pageStep, pageTarget, tapZone } from "./tapPaging";
 
 describe("листание нажатием", () => {
     it("делит экран на трети", () => {
@@ -43,6 +43,21 @@ describe("листание нажатием", () => {
         expect(pageTarget(250, 1, m)).toBe(850);
         expect(pageTarget(850, -1, m)).toBe(250);
         expect(pageTarget(250, -1, m)).toBe(0);
+    });
+
+    it("из отступа внизу назад не дальше шага", () => {
+        const m = { step: 600, max: 1312, tail: 112 }; // три страницы и отступ
+        expect(pageCount(m)).toBe(3);
+        expect(pageTarget(1312, -1, m)).toBe(712);
+        expect(pageAt(712, m)).toBe(2);
+        expect(pageTarget(1200, -1, m)).toBe(600);
+    });
+
+    it("листает клавишами PageDown, PageUp и пробелом", () => {
+        const key = (name: string, mods = {}) => pageKey({ key: name, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, ...mods });
+        expect([key("PageDown"), key("PageUp"), key(" "), key(" ", { shiftKey: true })]).toEqual([1, -1, 1, -1]);
+        // Ctrl+PageDown переключает вкладки.
+        expect([key("PageDown", { ctrlKey: true }), key("PageDown", { shiftKey: true }), key("ArrowDown")]).toEqual([0, 0, 0]);
     });
 
     it("пока файл отрисован не весь, конца не видно", () => {
